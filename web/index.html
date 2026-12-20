@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="de-AT">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wohnradar – Wien und Umgebung</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="loading" role="status">Wohnradar lädt …</div>
+  <div id="load-error" role="alert" hidden>
+    <p>Die Wohnungen konnten nicht geladen werden. Prüfe deine Verbindung.</p>
+    <button id="retry">Erneut versuchen</button>
+  </div>
+  <section id="lock" hidden>
+    <form id="lock-form">
+      <h1>Wohnradar</h1>
+      <p>Findet günstige Miet- und Eigentumswohnungen in Wien und Umgebung und erklärt, warum sie günstig sind.</p>
+      <label for="lock-password">Passwort</label>
+      <input id="lock-password" type="password" autocomplete="current-password" required>
+      <label class="check"><input id="lock-remember" type="checkbox">Auf diesem Gerät merken</label>
+      <p id="lock-error" role="alert" hidden></p>
+      <button>Öffnen</button>
+      <button type="button" id="demo">Ohne Passwort: Beispiel ansehen</button>
+      <small>Die echten Inserate sind privat, weil die Portale eine Veröffentlichung nicht erlauben.</small>
+    </form>
+  </section>
+  <div id="app" hidden>
+    <header>
+      <div class="wrap mast">
+        <h1><svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round">
+          <circle cx="24" cy="24" r="21"/>
+          <path d="M9 24 24 11l15 13M14 20v14h20V20M24 24V3"/>
+          <circle cx="24" cy="25" r="3" fill="currentColor"/>
+        </svg>Wohnradar</h1>
+        <span id="updated">Stand: heute, 06:30</span>
+        <div class="deal" role="radiogroup" aria-label="Angebotsart">
+          <label><input type="radio" name="deal" value="rent" checked><span>Mieten</span></label>
+          <label><input type="radio" name="deal" value="buy"><span>Kaufen</span></label>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section id="new-section" aria-labelledby="new-title">
+        <div class="headline">
+          <h2 id="new-title">Heute neu und gut</h2>
+          <svg aria-hidden="true" viewBox="0 0 310 70" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+            <path d="M0 68h310M12 68V42h38v26M9 42l10-13h24l10 13M22 49v6m9-6v6m9-6v6M50 68V34h20v34M50 34l10-15 10 15m-10 7v7M78 68V39l5-8 5-28 5 28 5 8v29M84 55V44l4-5 4 5v11m6-7 14-21h32l14 21v20m-60-20h60m-50 6v8m13-8v8m13-8v8m13-8v8M165 68V39h36v29m-36-29 6-10h24l6 10m-27 7v7m9-7v7m9-7v7M218 68l16-34 16 34M234 9v50m-25-25h50m-43-18 36 36m0-36-36 36M264 68V45h30v23m-30-23 15-12 15 12m-20 6v8m10-8v8"/>
+            <circle cx="234" cy="34" r="25" stroke-width="5" stroke-dasharray="6 3.82"/>
+            <circle cx="234" cy="34" r="22"/>
+          </svg>
+        </div>
+        <div id="new-list">
+        </div>
+      </section>
+      <div class="browse">
+        <details id="filter-box">
+          <summary>Filter und Sortierung</summary>
+          <form id="filters">
+            <label>Höchstpreis<input type="number" id="f-price" min="0" step="any" placeholder="€"></label>
+            <label>Mindestens m²<input type="number" id="f-size" min="0" step="any" placeholder="m²"></label>
+            <label>Zimmer<select id="f-rooms"><option value="">egal</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+            <label>Bezirk<select id="f-district"><option value="">Alle</option></select></label>
+            <label class="check"><input type="checkbox" id="f-balcony">Balkon oder Garten</label>
+            <label class="check"><input type="checkbox" id="f-nofee">Provisionsfrei</label>
+            <label class="check"><input type="checkbox" id="f-special" aria-describedby="special-info">Sonderfälle zeigen</label>
+            <small id="special-info">Etwa vermietet, Baurecht, Tausch, Gemeindewohnung</small>
+            <label>Sortieren nach<select id="f-sort">
+              <option value="score">Beste zuerst</option><option value="new">Neueste</option>
+              <option value="price">Günstigste</option><option value="ppsqm">Preis pro m²</option><option value="size">Größte</option>
+            </select></label>
+            <button type="reset" id="f-reset">Filter zurücksetzen</button>
+          </form>
+        </details>
+        <div class="results">
+          <div role="tablist" aria-label="Ansicht">
+            <button role="tab" data-view="all" aria-selected="true">Alle</button>
+            <button role="tab" data-view="saved" aria-selected="false">Gemerkt <span id="saved-count">0</span></button>
+            <button role="tab" data-view="market" aria-selected="false">Markt</button>
+          </div>
+          <h2 id="count" tabindex="-1" aria-live="polite">128 Wohnungen</h2>
+          <div id="list">
+          </div>
+          <button id="more">Mehr anzeigen</button>
+          <section id="empty" hidden><h2>Keine Treffer</h2><p>Versuch es mit weniger Filtern.</p><button id="empty-reset">Filter zurücksetzen</button></section>
+          <section id="market" hidden>
+            <h2>Bezirke im Vergleich</h2>
+            <table aria-label="Wohnungspreise nach Bezirk">
+              <thead><tr><th>Bezirk</th><th>Preis pro m²</th><th>Anzahl</th></tr></thead>
+              <tbody id="market-rows"></tbody>
+            </table>
+          </section>
+        </div>
+      </div>
+    </main>
+    <footer class="wrap">
+      <p id="method">Der Wert (0 bis 100) vergleicht vor allem den Preis mit ähnlich großen Wohnungen im selben Bezirk, dazu kommen Aufteilung, Ausstattung und wie neu das Inserat ist. Lage im Bezirk, Zustand und Betriebskosten kennt der Radar nicht: Bei Mieten kann der Preis je nach Inserat mit oder ohne Nebenkosten sein. Er ersetzt keine Besichtigung.</p>
+      <nav id="links" aria-label="Weitere Portale"></nav>
+    </footer>
+  </div>
+  <template id="market-row"><tr><th scope="row" class="m-name"></th><td><span class="m-ppsqm"></span><div class="m-bar"></div></td><td class="m-count"></td></tr></template>
+  <template id="card">
+<article class="card">
+  <div class="plate"><strong class="c-score"></strong><span class="c-score-label"></span></div>
+  <div class="address">
+    <p class="c-place"></p>
+    <h3><a class="c-title" href="#" target="_blank" rel="noopener"></a></h3>
+  </div>
+  <div class="facts">
+    <strong class="c-price"></strong>
+    <span class="c-size"></span>
+    <span class="c-rooms"></span>
+  </div>
+  <div class="comparison">
+    <span class="c-ppsqm"></span>
+    <strong class="c-diff"></strong>
+  </div>
+  <div class="c-tags"></div>
+  <details class="c-why">
+    <summary>Warum dieser Wert?</summary>
+    <ul class="c-reasons"></ul>
+  </details>
+  <p class="c-source"></p>
+  <div class="actions">
+    <button type="button" class="c-save" aria-pressed="false">Merken</button>
+    <button type="button" class="c-hide">Ausblenden</button>
+    <a class="c-open" href="#" target="_blank" rel="noopener">Inserat öffnen</a>
+  </div>
+</article>
+  </template>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

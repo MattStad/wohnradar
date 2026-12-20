@@ -1,0 +1,66 @@
+name: Wohnradar
+
+on:
+  schedule:
+    - cron: "17 4 * * *"   # täglich gegen 5:17 (Winter) oder 6:17 (Sommer)
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: radar
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write   # nur für den Zweig "data"
+    env:
+      RADAR_PASSWORD: ${{ secrets.RADAR_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Passwort vorhanden?
+        run: |
+          if [ "${#RADAR_PASSWORD}" -lt 12 ]; then echo "::error::Secret RADAR_PASSWORD fehlt. Siehe README."; exit 1; fi
+      - name: Tests
+        run: |
+          python3 -m unittest tests.test_radar
+          node --test tests/
+      - name: Letzten Stand holen
+        run: |
+          mkdir -p build
+          code=0
+          git ls-remote --exit-code --heads origin data >/dev/null || code=$?
+          # 2 = Zweig gibt es noch nicht. Jeder andere Fehler bricht ab, sonst ginge der alte Stand verloren.
+          if [ "$code" -ne 0 ] && [ "$code" -ne 2 ]; then exit "$code"; fi
+          if [ "$code" -eq 0 ]; then
+            git fetch --depth 1 origin data
+            git show FETCH_HEAD:state.enc > build/state.enc
+            node tools/crypt.mjs decrypt build/state.enc build/state.sqlite
+          fi
+      - name: Sammeln und bewerten
+        run: python3 run.py
+      - name: Verschlüsseln
+        run: |
+          node tools/crypt.mjs encrypt build/state.sqlite build/state.enc
+          cp -r web build/site
+          node tools/crypt.mjs encrypt build/data.json build/site/data.enc
+      - name: Stand sichern
+        run: bash tools/push-state.sh
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

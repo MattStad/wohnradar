@@ -1,0 +1,4 @@
+Review the rewrite of this project (branch wohnradar). Read README.md first, then radar/*.py, web/app.js, web/logic.js, web/crypto.js, tools/*, .github/workflows/radar.yml.
+Find real bugs only: wrong scoring or special-case detection, data loss in the state (build/state.sqlite, branch data), workflow mistakes on ubuntu-latest (first run without data branch, failed decrypt, failed scrape), broken UI states, XSS or leaks of plaintext listings/password, accessibility blockers.
+Context: the listings must never be published unencrypted. The UI contract is in .ai/tasks/ui.md. Data sample: build/data.json is 2 MB, do not print it; query it with short Python one-liners if needed.
+Do not edit files. Report at most 12 findings, most severe first: file:line, what happens, smallest fix. No praise, no style remarks.
