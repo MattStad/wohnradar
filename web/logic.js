@@ -22,11 +22,11 @@ const ORDER = {
 };
 export const sortListings = (listings, mode) => [...listings].sort(ORDER[mode] ?? ORDER.score);
 
-// Neue Top-Angebote, sonst die besten insgesamt.
+// Neue Top-Angebote. Sind es zu wenige für eine Reihe, mit den besten älteren auffüllen.
 export function highlights(listings, count = 6) {
   const top = sortListings(listings.filter((x) => x.top), 'score');
   const fresh = top.filter((x) => x.new);
-  return fresh.length ? { fresh: true, rows: fresh.slice(0, count) } : { fresh: false, rows: top.slice(0, count) };
+  return { fresh: fresh.length >= count, rows: [...fresh, ...top.filter((x) => !x.new)].slice(0, count) };
 }
 
 export const scoreLabel = (x) => (x.special ? 'Sonderfall' : x.top ? 'Top' : x.score >= 60 ? 'Gut' : x.score >= 45 ? 'Okay' : 'Schwach');

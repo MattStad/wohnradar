@@ -5,7 +5,10 @@ Ziel: günstige Miet- oder Eigentumswohnung in Wien und Umgebung finden. Seite �
 Fertig: Sammler, Bewertung, Seite, Passwortschutz, Beispielansicht, GitHub-Ablauf, Tests. Seite: https://mattstad.github.io/wohnradar/
 Bewusst so: Passwort und Gemerktes liegen nur auf dem eigenen Gerät. Gleiche PLZ, Preis, Größe, Zimmer = eine Wohnung.
 
-Offen: Passwort mit `tools/einrichten.ps1` setzen, dann ersten Lauf und Live-Seite prüfen.
+Live seit 20.12.2026, erster Lauf auf GitHub fehlerfrei. Läuft täglich gegen 5:17.
+Passwort ändern: `tools/einrichten.ps1` noch einmal ausführen (fragt auch nach dem bisherigen).
+
+Offen: am 21.12. prüfen, ob der tägliche Lauf kam und „Neu“ stimmt.
 
 `origin` ist dieses Projekt. `alt` ist der private Vorgänger: Dessen Zweige nie nach `origin` schieben.
-Der gesammelte Stand liegt lokal in `build/state.sqlite` (nicht im Git) und wird von `einrichten.ps1` hochgeladen.
+Der aktuelle Stand liegt verschlüsselt im Zweig `data`. `build/state.sqlite` am PC ist nur der Anfangsstand.

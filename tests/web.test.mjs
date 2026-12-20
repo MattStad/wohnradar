@@ -32,7 +32,8 @@ test('Filter', () => {
 test('Sortierung und Highlights', () => {
   const rows = [flat({ id: 'a', score: 80 }), flat({ id: 'b', score: 75, top: true }), flat({ id: 'c', score: 74, top: true, new: true })];
   assert.deepEqual(sortListings(rows, 'score').map((x) => x.id), ['b', 'c', 'a']);
-  assert.deepEqual(highlights(rows), { fresh: true, rows: [rows[2]] });
+  assert.deepEqual(highlights(rows, 1), { fresh: true, rows: [rows[2]] });
+  assert.deepEqual(highlights(rows, 3), { fresh: false, rows: [rows[2], rows[1]] });
   assert.deepEqual(highlights(rows.slice(0, 2)), { fresh: false, rows: [rows[1]] });
 });
 
