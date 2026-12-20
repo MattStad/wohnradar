@@ -25,7 +25,7 @@ Voraussetzungen: Python 3.11+, Node 20+, keine weiteren Pakete.
 python run.py                       # sammeln und bewerten (rund 8 Minuten)
 python run.py --offline             # nur neu bewerten
 python -m unittest tests.test_radar
-node --test tests/
+node --test tests/web.test.mjs
 ```
 
 Auf GitHub: Pages auf „GitHub Actions“ stellen, dann unter Windows `tools\einrichten.ps1` ausführen. Es legt das
